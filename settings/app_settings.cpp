@@ -102,6 +102,7 @@ std::wstring serializeSettings(const AppSettings& s)
         out += escapeText(value);
         out.push_back(L'\n');
     };
+    line(L"configRevision", std::to_wstring(s.configRevision));
     line(L"autoStart", boolText(s.autoStart));
     line(L"showDesktopWidget", boolText(s.showDesktopWidget));
     line(L"homeX", std::to_wstring(s.homeX));
@@ -147,6 +148,7 @@ std::wstring serializeSettings(const AppSettings& s)
 AppSettings parseSettings(const std::wstring& text)
 {
     AppSettings s;
+    s.configRevision = 1; // files written before the revision field are migrated on load
     std::wistringstream stream(text);
     std::wstring row;
     while (std::getline(stream, row)) {
@@ -159,7 +161,9 @@ AppSettings parseSettings(const std::wstring& text)
         }
         const std::wstring key = row.substr(0, eq);
         const std::wstring value = unescapeText(row.substr(eq + 1));
-        if (key == L"autoStart") {
+        if (key == L"configRevision") {
+            s.configRevision = toInt(value, 1);
+        } else if (key == L"autoStart") {
             s.autoStart = toBool(value);
         } else if (key == L"showDesktopWidget") {
             s.showDesktopWidget = toBool(value);

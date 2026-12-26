@@ -17,7 +17,8 @@ constexpr int kFileKindCount = 9;
 
 // User-visible, persisted application settings. Pure data: no I/O, no UI.
 struct AppSettings {
-    bool autoStart = false;
+    int configRevision = 2;
+    bool autoStart = true;
     bool showDesktopWidget = true;
     // Saved home panel top-left in physical screen pixels (INT_MIN = use default top-right).
     int homeX = INT_MIN;
